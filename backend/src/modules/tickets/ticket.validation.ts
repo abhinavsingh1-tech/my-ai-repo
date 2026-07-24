@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const statusEnum = z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"]);
+const statusEnum = z.enum(["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED"]);
 
 export const createTicketSchema = z.object({
   title: z.string().min(1).max(120),

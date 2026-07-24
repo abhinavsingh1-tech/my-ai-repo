@@ -11,7 +11,7 @@ import {
 import type { Comment, Ticket, TicketStatus } from "./types/ticket";
 import "./App.css";
 
-const STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED"];
+const STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED"];
 
 function App() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -81,6 +81,7 @@ function App() {
       IN_PROGRESS: 0,
       RESOLVED: 0,
       CLOSED: 0,
+      CANCELLED: 0,
     };
 
     for (const ticket of tickets) {

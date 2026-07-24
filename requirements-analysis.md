@@ -87,6 +87,20 @@ The goal of this project is to build a Support Ticket Management System that dem
 - Status filters only accept valid status values.
 - Search is performed only against supported searchable fields.
 
+### Ticket Status Transition Rules
+
+The application enforces the following status transitions:
+
+| Current Status | Allowed Next Status |
+|----------------|---------------------|
+| Open | In Progress |
+| Open | Cancelled |
+| In Progress | Resolved |
+| In Progress | Cancelled |
+| Resolved | Closed |
+
+Any transition outside these rules must be rejected by the backend with an appropriate validation error.
+
 ---
 
 ## Edge Cases

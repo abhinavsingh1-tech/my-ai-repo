@@ -3,20 +3,17 @@ import { TicketStatus } from "@prisma/client";
 import { AppError } from "../../shared/errors/app-error.js";
 
 const ALLOWED_TRANSITIONS: Record<TicketStatus, TicketStatus[]> = {
-  OPEN: [TicketStatus.IN_PROGRESS, TicketStatus.CLOSED],
-  IN_PROGRESS: [TicketStatus.RESOLVED, TicketStatus.CLOSED],
-  RESOLVED: [TicketStatus.CLOSED, TicketStatus.IN_PROGRESS],
-  CLOSED: [TicketStatus.IN_PROGRESS],
+  OPEN: [TicketStatus.IN_PROGRESS, TicketStatus.CANCELLED],
+  IN_PROGRESS: [TicketStatus.RESOLVED, TicketStatus.CANCELLED],
+  RESOLVED: [TicketStatus.CLOSED],
+  CLOSED: [],
+  CANCELLED: [],
 };
 
 export function assertValidStatusTransition(
   from: TicketStatus,
   to: TicketStatus
 ) {
-  if (from === to) {
-    return;
-  }
-
   const nextStates = ALLOWED_TRANSITIONS[from];
   if (!nextStates.includes(to)) {
     throw new AppError(

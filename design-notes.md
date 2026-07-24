@@ -31,6 +31,26 @@ Frontend communicates with the backend through REST APIs. The backend contains c
 
 Business rules, including ticket status transitions, are implemented in the service layer to ensure consistency across endpoints.
 
+### Ticket Status State Machine
+
+The ticket lifecycle is implemented as a centralized business rule within the service layer.
+
+Allowed transitions are:
+
+Open → In Progress
+
+Open → Cancelled
+
+In Progress → Resolved
+
+In Progress → Cancelled
+
+Resolved → Closed
+
+The backend validates every status change request against these rules before updating the database. Invalid transitions result in an HTTP 400 response with a descriptive error message.
+
+Keeping the transition rules centralized ensures consistency across all endpoints and simplifies testing.
+
 ---
 
 ## Database Design

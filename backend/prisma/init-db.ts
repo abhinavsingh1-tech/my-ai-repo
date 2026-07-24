@@ -17,7 +17,7 @@ export async function initializeDatabase(prisma: PrismaClient) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT NOT NULL,
       description TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED')),
+      status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'CANCELLED')),
       createdById INTEGER NOT NULL,
       createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,6 +42,30 @@ export async function initializeDatabase(prisma: PrismaClient) {
   );
   await prisma.$executeRawUnsafe(
     "CREATE INDEX IF NOT EXISTS idx_comment_ticket_id ON Comment(ticketId);"
+  );
+
+  // Rebuild Ticket table to ensure status constraint includes CANCELLED for existing databases.
+  await prisma.$executeRawUnsafe(`
+    CREATE TABLE IF NOT EXISTS Ticket_new (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL,
+      description TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'OPEN' CHECK (status IN ('OPEN', 'IN_PROGRESS', 'RESOLVED', 'CLOSED', 'CANCELLED')),
+      createdById INTEGER NOT NULL,
+      createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      updatedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      FOREIGN KEY (createdById) REFERENCES User(id) ON DELETE RESTRICT
+    );
+  `);
+  await prisma.$executeRawUnsafe(`
+    INSERT INTO Ticket_new (id, title, description, status, createdById, createdAt, updatedAt)
+    SELECT id, title, description, status, createdById, createdAt, updatedAt
+    FROM Ticket;
+  `);
+  await prisma.$executeRawUnsafe("DROP TABLE Ticket;");
+  await prisma.$executeRawUnsafe("ALTER TABLE Ticket_new RENAME TO Ticket;");
+  await prisma.$executeRawUnsafe(
+    "CREATE INDEX IF NOT EXISTS idx_ticket_status ON Ticket(status);"
   );
 }
 
