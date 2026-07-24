@@ -45,8 +45,11 @@ function App() {
         const refreshed = data.find((ticket) => ticket.id === selectedTicketId) ?? null;
         setSelectedTicket(refreshed);
       }
+
+      return data;
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to load tickets");
+      return [];
     } finally {
       setLoading(false);
     }
@@ -62,9 +65,15 @@ function App() {
   }
 
   useEffect(() => {
-    loadTickets();
+    const timer = window.setTimeout(() => {
+      void loadTickets();
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [keyword, statusFilter]);
 
   const ticketStats = useMemo(() => {
     const counts: Record<TicketStatus, number> = {
@@ -104,9 +113,9 @@ function App() {
     setErrorMessage(null);
     try {
       await updateTicketStatus(ticket.id, nextStatus);
-      await loadTickets();
+      const updatedList = await loadTickets();
       if (selectedTicket?.id === ticket.id) {
-        const updated = tickets.find((item) => item.id === ticket.id);
+        const updated = updatedList.find((item) => item.id === ticket.id);
         setSelectedTicket(updated ?? null);
       }
     } catch (error) {

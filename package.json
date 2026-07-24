@@ -7,7 +7,15 @@
     "test": "tests"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev:frontend": "npm run -w frontend dev",
+    "dev:backend": "npm run -w backend dev",
+    "dev:all": "concurrently \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "build:frontend": "npm run -w frontend build",
+    "test:backend": "npm run -w backend test",
+    "db:init": "npm run -w backend db:init",
+    "db:seed": "npm run -w backend prisma:seed",
+    "prisma:generate": "npm run -w backend prisma:generate",
+    "setup:backend": "npm run prisma:generate && npm run db:init && npm run db:seed"
   },
   "keywords": [],
   "author": "",
@@ -16,5 +24,8 @@
   "workspaces": [
     "frontend",
     "backend"
-  ]
+  ],
+  "devDependencies": {
+    "concurrently": "^9.2.4"
+  }
 }
