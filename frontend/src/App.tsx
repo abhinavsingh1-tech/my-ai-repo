@@ -99,7 +99,7 @@ function App() {
       await createTicket({
         title: title.trim(),
         description: description.trim(),
-        createdById: Number(creatorId),
+        createdBy: Number(creatorId),
       });
 
       setTitle("");
@@ -140,8 +140,8 @@ function App() {
 
     try {
       await createTicketComment(selectedTicket.id, {
-        body: commentText.trim(),
-        authorId: Number(commentAuthorId),
+        message: commentText.trim(),
+        createdBy: Number(commentAuthorId),
       });
       setCommentText("");
       await loadComments(selectedTicket.id);
@@ -293,9 +293,9 @@ function App() {
               <ul className="comment-list">
                 {comments.map((comment) => (
                   <li key={comment.id}>
-                    <p>{comment.body}</p>
+                    <p>{comment.message}</p>
                     <small>
-                      {comment.author.name} ({comment.author.email})
+                      {comment.createdBy.name} ({comment.createdBy.email})
                     </small>
                   </li>
                 ))}

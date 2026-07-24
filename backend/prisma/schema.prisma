@@ -15,38 +15,55 @@ enum TicketStatus {
   CANCELLED
 }
 
+enum UserRole {
+  AGENT
+  CUSTOMER
+}
+
+enum TicketPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
 model User {
-  id        Int       @id @default(autoincrement())
-  name      String
-  email     String    @unique
-  tickets   Ticket[]
-  comments  Comment[]
-  createdAt DateTime  @default(now())
+  id              Int       @id @default(autoincrement())
+  name            String
+  email           String    @unique
+  role            UserRole  @default(CUSTOMER)
+  createdTickets  Ticket[]  @relation("TicketCreatedBy")
+  assignedTickets Ticket[]  @relation("TicketAssignedTo")
+  comments        Comment[] @relation("CommentCreatedBy")
+  createdAt       DateTime  @default(now())
 }
 
 model Ticket {
-  id          Int          @id @default(autoincrement())
-  title       String
-  description String
-  status      TicketStatus @default(OPEN)
-  createdById Int
-  createdBy   User         @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  comments    Comment[]
-  createdAt   DateTime     @default(now())
-  updatedAt   DateTime     @updatedAt
+  id           Int            @id @default(autoincrement())
+  title        String
+  description  String
+  priority     TicketPriority @default(MEDIUM)
+  status       TicketStatus   @default(OPEN)
+  assignedToId Int?
+  assignedTo   User?          @relation("TicketAssignedTo", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdById  Int
+  createdBy    User           @relation("TicketCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  comments     Comment[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
 
   @@index([status])
   @@index([title])
 }
 
 model Comment {
-  id        Int      @id @default(autoincrement())
-  body      String
-  ticketId  Int
-  authorId  Int
-  ticket    Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Restrict)
-  createdAt DateTime @default(now())
+  id          Int      @id @default(autoincrement())
+  ticketId    Int
+  message     String
+  createdById Int
+  ticket      Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  createdBy   User     @relation("CommentCreatedBy", fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
 
   @@index([ticketId])
 }

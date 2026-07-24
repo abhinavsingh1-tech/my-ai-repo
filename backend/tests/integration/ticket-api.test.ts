@@ -38,7 +38,7 @@ describe("Ticket API", () => {
     const createResponse = await request(app).post("/api/tickets").send({
       title: "Cannot login",
       description: "I am blocked from logging in",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     expect(createResponse.status).toBe(201);
@@ -55,7 +55,7 @@ describe("Ticket API", () => {
     const createResponse = await request(app).post("/api/tickets").send({
       title: "Crash issue",
       description: "The app crashes",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     const validFirst = await request(app)
@@ -90,7 +90,7 @@ describe("Ticket API", () => {
     const openTicket = await request(app).post("/api/tickets").send({
       title: "Cancel from open",
       description: "open can cancel",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     const cancelFromOpen = await request(app)
@@ -101,7 +101,7 @@ describe("Ticket API", () => {
     const progressTicket = await request(app).post("/api/tickets").send({
       title: "Cancel from progress",
       description: "in progress can cancel",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     const moveToProgress = await request(app)
@@ -117,7 +117,7 @@ describe("Ticket API", () => {
     const resolvedTicket = await request(app).post("/api/tickets").send({
       title: "No cancel from resolved",
       description: "resolved cannot cancel",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     await request(app)
@@ -139,14 +139,14 @@ describe("Ticket API", () => {
     await request(app).post("/api/tickets").send({
       title: "Billing mismatch",
       description: "Invoice amount is wrong",
-      createdById: users[0].id,
+      createdBy: users[0].id,
       status: TicketStatus.OPEN,
     });
 
     await request(app).post("/api/tickets").send({
       title: "Closed request",
       description: "Resolved already",
-      createdById: users[1].id,
+      createdBy: users[1].id,
       status: TicketStatus.CLOSED,
     });
 
@@ -162,14 +162,14 @@ describe("Ticket API", () => {
     await request(app).post("/api/tickets").send({
       title: "Password recovery",
       description: "User lost access",
-      createdById: users[0].id,
+      createdBy: users[0].id,
       status: TicketStatus.OPEN,
     });
 
     await request(app).post("/api/tickets").send({
       title: "Billing correction",
       description: "Invoice mismatch",
-      createdById: users[1].id,
+      createdBy: users[1].id,
       status: TicketStatus.IN_PROGRESS,
     });
 
@@ -186,14 +186,14 @@ describe("Ticket API", () => {
     await request(app).post("/api/tickets").send({
       title: "Open ticket",
       description: "Open state",
-      createdById: users[0].id,
+      createdBy: users[0].id,
       status: TicketStatus.OPEN,
     });
 
     await request(app).post("/api/tickets").send({
       title: "Resolved ticket",
       description: "Resolved state",
-      createdById: users[1].id,
+      createdBy: users[1].id,
       status: TicketStatus.RESOLVED,
     });
 
@@ -210,19 +210,19 @@ describe("Ticket API", () => {
     const ticket = await request(app).post("/api/tickets").send({
       title: "Password reset",
       description: "Need reset link",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     const comment = await request(app)
       .post(`/api/tickets/${ticket.body.id}/comments`)
-      .send({ body: "Looking into this now", authorId: users[1].id });
+      .send({ message: "Looking into this now", createdBy: users[1].id });
 
     expect(comment.status).toBe(201);
 
     const list = await request(app).get(`/api/tickets/${ticket.body.id}/comments`);
     expect(list.status).toBe(200);
     expect(list.body).toHaveLength(1);
-    expect(list.body[0].body).toBe("Looking into this now");
+    expect(list.body[0].message).toBe("Looking into this now");
   });
 
   it("rejects invalid ticket create payload", async () => {
@@ -231,7 +231,7 @@ describe("Ticket API", () => {
     const response = await request(app).post("/api/tickets").send({
       title: "",
       description: "Invalid because title is empty",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     expect(response.status).toBe(400);
@@ -251,12 +251,12 @@ describe("Ticket API", () => {
     const ticket = await request(app).post("/api/tickets").send({
       title: "Comment validation",
       description: "Check comment payload",
-      createdById: users[0].id,
+      createdBy: users[0].id,
     });
 
     const response = await request(app)
       .post(`/api/tickets/${ticket.body.id}/comments`)
-      .send({ body: "", authorId: users[1].id });
+      .send({ message: "", createdBy: users[1].id });
 
     expect(response.status).toBe(400);
     expect(response.body.error.code).toBe("VALIDATION_ERROR");

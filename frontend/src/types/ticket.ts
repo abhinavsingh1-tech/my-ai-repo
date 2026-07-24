@@ -9,13 +9,19 @@ export type User = {
   id: number;
   name: string;
   email: string;
+  role: "AGENT" | "CUSTOMER";
 };
+
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 
 export type Ticket = {
   id: number;
   title: string;
   description: string;
+  priority: TicketPriority;
   status: TicketStatus;
+  assignedToId: number | null;
+  assignedTo: User | null;
   createdById: number;
   createdBy: User;
   createdAt: string;
@@ -24,11 +30,11 @@ export type Ticket = {
 
 export type Comment = {
   id: number;
-  body: string;
   ticketId: number;
-  authorId: number;
+  message: string;
+  createdById: number;
   createdAt: string;
-  author: User;
+  createdBy: User;
 };
 
 export type ApiError = {

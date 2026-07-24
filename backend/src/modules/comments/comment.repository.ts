@@ -1,11 +1,11 @@
 import { prisma } from "../../lib/prisma.js";
 
 export const commentRepository = {
-  create(input: { ticketId: number; body: string; authorId: number }) {
+  create(input: { ticketId: number; message: string; createdById: number }) {
     return prisma.comment.create({
       data: input,
       include: {
-        author: true,
+        createdBy: true,
       },
     });
   },
@@ -14,7 +14,7 @@ export const commentRepository = {
     return prisma.comment.findMany({
       where: { ticketId },
       include: {
-        author: true,
+        createdBy: true,
       },
       orderBy: {
         createdAt: "asc",

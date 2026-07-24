@@ -56,7 +56,9 @@ export function getTickets(params: { keyword?: string; status?: TicketStatus }) 
 export function createTicket(payload: {
   title: string;
   description: string;
-  createdById: number;
+  createdBy: number;
+  assignedTo?: number;
+  priority?: "LOW" | "MEDIUM" | "HIGH" | "URGENT";
 }) {
   return request<Ticket>("/tickets", {
     method: "POST",
@@ -75,7 +77,7 @@ export function getTicketComments(ticketId: number) {
   return request<Comment[]>(`/tickets/${ticketId}/comments`);
 }
 
-export function createTicketComment(ticketId: number, payload: { body: string; authorId: number }) {
+export function createTicketComment(ticketId: number, payload: { message: string; createdBy: number }) {
   return request<Comment>(`/tickets/${ticketId}/comments`, {
     method: "POST",
     body: JSON.stringify(payload),

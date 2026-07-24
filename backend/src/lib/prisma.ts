@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
+import { getDatabaseUrl } from "./database-url.js";
 
-const databaseUrl = process.env.DATABASE_URL ?? "file:./dev.db";
+const databaseUrl = getDatabaseUrl();
 
 export const prisma = new PrismaClient({
 	datasources: {

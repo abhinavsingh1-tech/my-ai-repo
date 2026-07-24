@@ -10,7 +10,7 @@ export const ticketRepository = {
   findById(id: number) {
     return prisma.ticket.findUnique({
       where: { id },
-      include: { createdBy: true },
+      include: { createdBy: true, assignedTo: true },
     });
   },
 
@@ -27,6 +27,7 @@ export const ticketRepository = {
       },
       include: {
         createdBy: true,
+        assignedTo: true,
       },
       orderBy: {
         updatedAt: "desc",
