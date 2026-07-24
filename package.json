@@ -1,0 +1,20 @@
+{
+  "name": "ai-practical-assessment",
+  "version": "1.0.0",
+  "description": "AI Capability Assessment",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "workspaces": [
+    "frontend",
+    "backend"
+  ]
+}

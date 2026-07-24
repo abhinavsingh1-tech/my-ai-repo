@@ -1,0 +1,193 @@
+.layout {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.hero {
+  background: linear-gradient(140deg, #fff3e8 0%, #d5efff 100%);
+  border: 1px solid #f6c89f;
+  border-radius: 18px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.hero h1 {
+  margin: 8px 0;
+}
+
+.kicker {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #8a3f00;
+}
+
+.subtext {
+  max-width: 62ch;
+}
+
+.error-banner {
+  background: #ffe7e7;
+  border: 1px solid #f39b9b;
+  border-radius: 10px;
+  color: #7c1414;
+  padding: 10px 12px;
+  margin-bottom: 16px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.two-col {
+  grid-template-columns: 1fr;
+}
+
+.panel {
+  background: #ffffff;
+  border: 1px solid #d8dce4;
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.panel h2 {
+  margin: 0 0 12px;
+}
+
+.stack {
+  display: grid;
+  gap: 10px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input,
+textarea,
+select,
+button {
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  border: 1px solid #bcc4d0;
+  border-radius: 10px;
+  padding: 10px;
+  background: #ffffff;
+}
+
+textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+button {
+  background: #0e7490;
+  color: #ffffff;
+  border: 1px solid #0e7490;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.toolbar {
+  margin-top: 10px;
+}
+
+.stats {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  background: #f1f5f9;
+  border: 1px solid #cbd5e1;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.8rem;
+}
+
+.ticket-list,
+.comment-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.ticket {
+  border: 1px solid #d2d8e2;
+  border-radius: 10px;
+  padding: 10px;
+  display: grid;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.ticket p {
+  margin: 6px 0;
+}
+
+.ticket small {
+  color: #4b5563;
+}
+
+.ticket.selected {
+  border-color: #0e7490;
+  box-shadow: 0 0 0 2px #bae6fd;
+}
+
+.selected-ticket-title {
+  margin-bottom: 10px;
+}
+
+.comment-list li {
+  border: 1px solid #d2d8e2;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.comment-list p {
+  margin: 0 0 6px;
+}
+
+@media (min-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .two-col {
+    grid-template-columns: 1.3fr 1fr;
+  }
+
+  .filters {
+    grid-template-columns: 1fr 220px;
+  }
+}
