@@ -1,0 +1,27 @@
+[
+  {
+    "id": 101,
+    "title": "Cannot login",
+    "description": "User cannot access account after password reset.",
+    "priority": "HIGH",
+    "status": "OPEN",
+    "assignedToId": 2,
+    "assignedTo": {
+      "id": 2,
+      "name": "Bob Builder",
+      "email": "bob@example.com",
+      "role": "AGENT",
+      "createdAt": "2026-07-24T12:00:00.000Z"
+    },
+    "createdById": 1,
+    "createdBy": {
+      "id": 1,
+      "name": "Alice Agent",
+      "email": "alice@example.com",
+      "role": "AGENT",
+      "createdAt": "2026-07-24T12:00:00.000Z"
+    },
+    "createdAt": "2026-07-24T12:10:00.000Z",
+    "updatedAt": "2026-07-24T12:15:00.000Z"
+  }
+]

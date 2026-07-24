@@ -1,0 +1,8 @@
+{
+  "title": "Cannot login",
+  "description": "User cannot access account after password reset.",
+  "priority": "HIGH",
+  "status": "OPEN",
+  "assignedTo": 2,
+  "createdBy": 1
+}

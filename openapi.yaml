@@ -1,0 +1,441 @@
+openapi: 3.0.3
+info:
+  title: Support Ticket Management API
+  version: 1.0.0
+  description: REST API contract generated from implemented Express backend.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+
+tags:
+  - name: Health
+  - name: Tickets
+  - name: Comments
+
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+
+  /api/tickets:
+    get:
+      tags: [Tickets]
+      summary: List tickets
+      parameters:
+        - in: query
+          name: keyword
+          required: false
+          schema:
+            type: string
+            minLength: 1
+          description: Search keyword (title and description)
+        - in: query
+          name: status
+          required: false
+          schema:
+            $ref: '#/components/schemas/TicketStatus'
+      responses:
+        '200':
+          description: Ticket list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/ValidationOrDatabaseError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Tickets]
+      summary: Create ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTicketRequest'
+      responses:
+        '201':
+          description: Ticket created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/ValidationOrDatabaseError'
+        '404':
+          description: User not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                userNotFound:
+                  value:
+                    error:
+                      code: USER_NOT_FOUND
+                      message: Seeded user not found
+                assignedUserNotFound:
+                  value:
+                    error:
+                      code: ASSIGNED_USER_NOT_FOUND
+                      message: Assigned user not found
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/tickets/{ticketId}:
+    parameters:
+      - in: path
+        name: ticketId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+    get:
+      tags: [Tickets]
+      summary: Get ticket by id
+      responses:
+        '200':
+          description: Ticket detail
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: TICKET_NOT_FOUND
+                  message: Ticket not found
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    patch:
+      tags: [Tickets]
+      summary: Update ticket
+      description: |
+        Allowed status transitions:
+        - OPEN -> IN_PROGRESS
+        - OPEN -> CANCELLED
+        - IN_PROGRESS -> RESOLVED
+        - IN_PROGRESS -> CANCELLED
+        - RESOLVED -> CLOSED
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTicketRequest'
+      responses:
+        '200':
+          description: Ticket updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Ticket'
+        '400':
+          $ref: '#/components/responses/ValidationOrDatabaseError'
+        '404':
+          description: Ticket or assigned user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Invalid status transition
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                error:
+                  code: INVALID_STATUS_TRANSITION
+                  message: Invalid status transition from OPEN to RESOLVED
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    delete:
+      tags: [Tickets]
+      summary: Delete ticket
+      responses:
+        '204':
+          description: Ticket deleted
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /api/tickets/{ticketId}/comments:
+    parameters:
+      - in: path
+        name: ticketId
+        required: true
+        schema:
+          type: integer
+          minimum: 1
+
+    get:
+      tags: [Comments]
+      summary: List comments for a ticket
+      responses:
+        '200':
+          description: Comment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Comment'
+        '404':
+          description: Ticket not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+    post:
+      tags: [Comments]
+      summary: Create comment for a ticket
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCommentRequest'
+      responses:
+        '201':
+          description: Comment created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Comment'
+        '400':
+          $ref: '#/components/responses/ValidationOrDatabaseError'
+        '404':
+          description: Ticket or user not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  responses:
+    ValidationOrDatabaseError:
+      description: Validation or database error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+    InternalError:
+      description: Unexpected server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          example:
+            error:
+              code: INTERNAL_ERROR
+              message: An unexpected error occurred
+
+  schemas:
+    UserRole:
+      type: string
+      enum: [AGENT, CUSTOMER]
+
+    TicketPriority:
+      type: string
+      enum: [LOW, MEDIUM, HIGH, URGENT]
+
+    TicketStatus:
+      type: string
+      enum: [OPEN, IN_PROGRESS, RESOLVED, CLOSED, CANCELLED]
+
+    User:
+      type: object
+      required: [id, name, email, role, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Alice Agent
+        email:
+          type: string
+          format: email
+          example: alice@example.com
+        role:
+          $ref: '#/components/schemas/UserRole'
+        createdAt:
+          type: string
+          format: date-time
+
+    Ticket:
+      type: object
+      required:
+        - id
+        - title
+        - description
+        - priority
+        - status
+        - createdById
+        - createdBy
+        - createdAt
+        - updatedAt
+      properties:
+        id:
+          type: integer
+          example: 101
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        assignedToId:
+          type: integer
+          nullable: true
+          example: 2
+        assignedTo:
+          allOf:
+            - $ref: '#/components/schemas/User'
+          nullable: true
+        createdById:
+          type: integer
+          example: 1
+        createdBy:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Comment:
+      type: object
+      required: [id, ticketId, message, createdById, createdBy, createdAt]
+      properties:
+        id:
+          type: integer
+          example: 9001
+        ticketId:
+          type: integer
+          example: 101
+        message:
+          type: string
+          example: Investigating now.
+        createdById:
+          type: integer
+          example: 2
+        createdBy:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+
+    CreateTicketRequest:
+      type: object
+      required: [title, description, createdBy]
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        assignedTo:
+          type: integer
+          minimum: 1
+        createdBy:
+          type: integer
+          minimum: 1
+
+    UpdateTicketRequest:
+      type: object
+      description: At least one field must be present.
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 120
+        description:
+          type: string
+          minLength: 1
+          maxLength: 5000
+        priority:
+          $ref: '#/components/schemas/TicketPriority'
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        assignedTo:
+          type: integer
+          minimum: 1
+          nullable: true
+      minProperties: 1
+
+    CreateCommentRequest:
+      type: object
+      required: [message, createdBy]
+      properties:
+        message:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        createdBy:
+          type: integer
+          minimum: 1
+
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+              example: Invalid request payload
+            details:
+              type: array
+              items:
+                type: object

@@ -1,0 +1,14 @@
+{
+  "id": 501,
+  "ticketId": 101,
+  "message": "Investigating this now.",
+  "createdById": 2,
+  "createdBy": {
+    "id": 2,
+    "name": "Bob Builder",
+    "email": "bob@example.com",
+    "role": "AGENT",
+    "createdAt": "2026-07-24T12:00:00.000Z"
+  },
+  "createdAt": "2026-07-24T12:20:00.000Z"
+}

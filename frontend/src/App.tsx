@@ -12,6 +12,12 @@ import type { Comment, Ticket, TicketStatus } from "./types/ticket";
 import "./App.css";
 
 const STATUSES: TicketStatus[] = ["OPEN", "IN_PROGRESS", "RESOLVED", "CLOSED", "CANCELLED"];
+type ToastKind = "success" | "error" | "info";
+
+type Toast = {
+  message: string;
+  kind: ToastKind;
+};
 
 function App() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
@@ -21,6 +27,7 @@ function App() {
   const [statusFilter, setStatusFilter] = useState<"ALL" | TicketStatus>("ALL");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<Toast | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -30,6 +37,24 @@ function App() {
   const [commentAuthorId, setCommentAuthorId] = useState("2");
 
   const selectedTicketId = selectedTicket?.id;
+
+  function showToast(message: string, kind: ToastKind = "info") {
+    setToast({ message, kind });
+  }
+
+  useEffect(() => {
+    if (!toast) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => {
+      setToast(null);
+    }, 2800);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [toast]);
 
   async function loadTickets() {
     setLoading(true);
@@ -48,7 +73,9 @@ function App() {
 
       return data;
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to load tickets");
+      const message = error instanceof Error ? error.message : "Failed to load tickets";
+      setErrorMessage(message);
+      showToast(message, "error");
       return [];
     } finally {
       setLoading(false);
@@ -60,7 +87,9 @@ function App() {
       const data = await getTicketComments(ticketId);
       setComments(data);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to load comments");
+      const message = error instanceof Error ? error.message : "Failed to load comments";
+      setErrorMessage(message);
+      showToast(message, "error");
     }
   }
 
@@ -105,22 +134,29 @@ function App() {
       setTitle("");
       setDescription("");
       await loadTickets();
+      showToast("Ticket created", "success");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to create ticket");
+      const message = error instanceof Error ? error.message : "Failed to create ticket";
+      setErrorMessage(message);
+      showToast(message, "error");
     }
   }
 
   async function onChangeTicketStatus(ticket: Ticket, nextStatus: TicketStatus) {
     setErrorMessage(null);
     try {
+      const fromStatus = ticket.status;
       await updateTicketStatus(ticket.id, nextStatus);
       const updatedList = await loadTickets();
       if (selectedTicket?.id === ticket.id) {
         const updated = updatedList.find((item) => item.id === ticket.id);
         setSelectedTicket(updated ?? null);
       }
+      showToast(`Status updated: ${fromStatus} -> ${nextStatus}`, "success");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to update ticket status");
+      const message = error instanceof Error ? error.message : "Failed to update ticket status";
+      setErrorMessage(message);
+      showToast(message, "error");
     }
   }
 
@@ -145,8 +181,11 @@ function App() {
       });
       setCommentText("");
       await loadComments(selectedTicket.id);
+      showToast("Comment added", "success");
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to add comment");
+      const message = error instanceof Error ? error.message : "Failed to add comment";
+      setErrorMessage(message);
+      showToast(message, "error");
     }
   }
 
@@ -159,6 +198,7 @@ function App() {
       </header>
 
       {errorMessage ? <div className="error-banner">{errorMessage}</div> : null}
+      {toast ? <div className={`toast toast-${toast.kind}`}>{toast.message}</div> : null}
 
       <section className="grid">
         <article className="panel">
