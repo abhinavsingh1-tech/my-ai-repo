@@ -2,20 +2,34 @@
 
 ## Summary
 
-Implements and stabilizes a full-stack Support Ticket Management system using React, Express, TypeScript, Prisma, and SQLite.
+Implemented and stabilized a full-stack Support Ticket Management system using React, Express, TypeScript, Prisma, and SQLite, including API contract alignment, status workflow enforcement, integration testing, and submission documentation.
 
-## What Changed
+## Features Implemented
 
-- Implemented backend APIs for tickets and comments.
-- Enforced strict ticket status transition rules including `CANCELLED` behavior.
-- Aligned payload contract fields to `createdBy` and `message`.
-- Added deterministic DB URL resolution across root/backend execution contexts.
-- Fixed frontend search/filter sync and selected-ticket refresh behavior.
-- Added UI toast feedback for action success/error states.
-- Expanded backend integration tests for transitions, filtering, and validation errors.
-- Added delivery docs: API contract, OpenAPI, Postman collection, examples, and architecture/testing notes.
+- Ticket APIs: create, list, get by id, update, delete.
+- Comment APIs: create and list by ticket.
+- Strict lifecycle enforcement for ticket status transitions, including CANCELLED and terminal states.
+- Search and filter support by keyword and status.
+- Frontend ticket operations: create, select, update status, add comments.
+- User feedback via inline error banner and toast notifications.
 
-## Validation
+## Technical Changes
+
+- Backend organized into route-controller-service-repository structure.
+- Validation updated to enforce contract fields and payload rules.
+- Ticket state machine updated to exact allowed transition matrix.
+- Frontend API client and types aligned with backend contract (`createdBy`, `message`).
+- Frontend filtering improved with debounced auto-refresh and selected-ticket state synchronization.
+- Added and refined integration tests for transitions, filters, and validation behavior.
+
+## Database Changes
+
+- Prisma schema includes required enums and entities: User, Ticket, Comment.
+- Added/confirmed status support for `CANCELLED`.
+- Hardened DB init script and constraints for deterministic SQLite setup.
+- Centralized DB URL resolution to avoid root/backend path mismatch issues.
+
+## Testing Done
 
 - `npm run db:init` passed
 - `npm run db:seed` passed
@@ -23,13 +37,31 @@ Implements and stabilizes a full-stack Support Ticket Management system using Re
 - `npm run build:frontend` passed
 - API smoke checks passed: `GET /health`, `GET /api/tickets`
 
-## Breaking/Contract Notes
+## AI Usage Summary
 
-- Request field normalization:
-	- ticket create uses `createdBy`
-	- comment create uses `message` and `createdBy`
+- AI was used across planning, implementation, debugging, testing, and documentation.
+- Most impactful use: transition-rule correction, contract mismatch resolution, DB path debugging, and test/documentation acceleration.
+- All AI-assisted changes were validated with test/build/smoke checks before final acceptance.
 
-## Follow-up
+## Screenshots / Demo Notes
 
-- Add frontend automated tests.
-- Add more negative-path integration tests (404/delete/update variants).
+- Frontend demonstrates:
+	- Create Ticket
+	- Search and Filter
+	- Ticket list with inline status updates
+	- Ticket-scoped comments
+	- Toast feedback for success and error states
+- API demo artifacts provided via OpenAPI spec and Postman collection in repository docs.
+
+## Known Limitations
+
+- Frontend has no automated test suite yet.
+- Integration tests are strong but do not yet cover every negative API path.
+- Intermittent Windows Prisma engine file-lock behavior may occur during generate in some environments.
+
+## Future Improvements
+
+- Add frontend unit/integration tests for core UI flows.
+- Expand backend negative-path tests (404/delete/update edge cases).
+- Add CI gates for lint and coverage thresholds.
+- Extend role-based behavior and auth-ready API boundaries.
